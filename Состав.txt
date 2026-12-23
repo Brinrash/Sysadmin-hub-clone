@@ -1,0 +1,30 @@
+﻿Файлы локальной копии:
+README.md
+admin/index.html
+assets/hub-guard.js
+assets/hub-nav.js
+assets/hub-panic.js
+assets/hub-progress.js
+assets/hub-ui.js
+assets/style.css
+debug/index.html
+docs/index.html
+docs/КИМ 09.02.06-3-2027 Том 1.pdf
+docs/Методические рекомендации Выпуск 09.02.06-3-2027.pdf
+docs/Прил_ОЗ_КИМ_09.02.06-3-2027.zip
+index.html
+module1/exam/index.html
+module1/index.html
+module1/trenazher/index.html
+module2/exam/index.html
+module2/index.html
+module2/trenazher/index.html
+module3/exam/index.html
+module3/index.html
+module3/trenazher/index.html
+scripts/index.html
+server.py
+tables/index.html
+Запустить сервер.bat
+Состав.txt
+разное/index.html

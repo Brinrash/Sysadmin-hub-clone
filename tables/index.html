@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Таблицы IP и DNS — SysAdmin Hub</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; background: rgba(15,23,42,0.75); border-radius: 10px; overflow: hidden; }
+  th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; }
+  th { background: rgba(30,41,59,0.95); color: var(--accent); }
+  code { font-family: monospace; background: #060911; padding: 2px 6px; border-radius: 4px; color: #7dd3fc; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">🛠 SysAdmin Hub<small>Специальность 09.02.06</small></div>
+  <div class="nav-title">Общая информация</div>
+  <a href="../index.html" class="nav-link">🗺 Схема и регламент</a>
+  <a href="index.html" class="nav-link active">📊 Таблицы IP и DNS</a>
+  <div class="nav-title">Модули экзамена</div>
+  <a href="../module1/index.html" class="nav-link">🌐 Модуль 1: Сеть</a>
+  <a href="../module2/index.html" class="nav-link">🖥 Модуль 2: Сервисы</a>
+  <a href="../module3/index.html" class="nav-link">🔐 Модуль 3: Безопасность</a>
+  <div class="nav-title">Помощь</div>
+  <a href="../debug/index.html" class="nav-link">🩺 Диагностика</a>
+</aside>
+<main>
+  <h1>📊 Сводные таблицы IP, DNS и VLSM</h1>
+  <p class="desc">Эталонные значения для настройки машин и заполнения отчётов.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0;color:var(--green);font-size:1.15rem;">Калькулятор масок (VLSM)</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <select id="sel" onchange="calc()" style="padding:8px 12px;border-radius:8px;background:#060911;color:#fff;border:1px solid var(--border);">
+        <option value="30">Минимальная маска (точка-точка) → /30</option>
+        <option value="29">Не более 8 адресов (VLAN 999) → /29</option>
+        <option value="28" selected>Не более 16 адресов (VLAN 200 / BR-SRV) → /28</option>
+        <option value="27">Не более 32 адресов (VLAN 100) → /27</option>
+      </select>
+      <div id="res" style="color:var(--accent);font-size:0.92rem;">Маска: <code>255.255.255.240</code> | Рабочих хостов: <strong>14</strong> (<code>.1 – .14</code>)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;color:var(--accent);font-size:1.15rem;">Таблица 2 — IP-адресация устройств</h2>
+    <table>
+      <tr><th>Устройство</th><th>Интерфейсы</th><th>IP / Маска</th><th>Шлюз по умолчанию</th></tr>
+      <tr><td><strong>ISP</strong></td><td>ens18 / ens19 / ens20</td><td>DHCP | 172.16.1.1/28 | 172.16.2.1/28</td><td>DHCP / — / —</td></tr>
+      <tr><td><strong>HQ-RTR</strong></td><td>ens19 | ens20.{100,200,999} | gre1</td><td>172.16.1.2/28 | .1.1/27, .2.1/28, .3.1/29 | 10.10.10.1/30</td><td>172.16.1.1</td></tr>
+      <tr><td><strong>HQ-SRV</strong></td><td>ens18 (VLAN 100)</td><td>192.168.1.2/27 (DNS)</td><td>192.168.1.1</td></tr>
+      <tr><td><strong>HQ-CLI</strong></td><td>ens18 (VLAN 200)</td><td>DHCP (192.168.2.2–14/28)</td><td>192.168.2.1</td></tr>
+      <tr><td><strong>BR-RTR</strong></td><td>ens19 | ens20 | gre1</td><td>172.16.2.2/28 | 192.168.4.1/30 | 10.10.10.2/30</td><td>172.16.2.1</td></tr>
+      <tr><td><strong>BR-FW</strong></td><td>ens18 | ens19</td><td>192.168.4.2/30 | 192.168.5.1/28</td><td>192.168.4.1</td></tr>
+      <tr><td><strong>BR-SRV</strong></td><td>ens18 (BR-NET)</td><td>192.168.5.2/28</td><td>192.168.5.1</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;color:var(--purple);font-size:1.15rem;">Таблица 3 — DNS-записи (зона au-team.irpo)</h2>
+    <table>
+      <tr><th>Устройство</th><th>FQDN (Запись)</th><th>Тип</th><th>IP-адрес</th></tr>
+      <tr><td>HQ-RTR</td><td><code>hq-rtr.au-team.irpo</code></td><td>A, PTR</td><td><code>192.168.1.1</code></td></tr>
+      <tr><td>HQ-SRV</td><td><code>hq-srv.au-team.irpo</code></td><td>A, PTR</td><td><code>192.168.1.2</code></td></tr>
+      <tr><td>HQ-CLI</td><td><code>hq-cli.au-team.irpo</code></td><td>A, PTR</td><td><code>192.168.2.2</code></td></tr>
+      <tr><td>BR-RTR</td><td><code>br-rtr.au-team.irpo</code></td><td>A, PTR</td><td><code>192.168.4.1</code></td></tr>
+      <tr><td>BR-FW</td><td><code>br-fw.au-team.irpo</code></td><td>A, PTR</td><td><code>192.168.4.2</code></td></tr>
+      <tr><td>BR-SRV</td><td><code>br-srv.au-team.irpo</code></td><td>A, PTR</td><td><code>192.168.5.2</code></td></tr>
+      <tr><td>ISP (в сторону HQ-RTR)</td><td><code>docker.au-team.irpo</code></td><td>A</td><td><code>172.16.1.1</code></td></tr>
+      <tr><td>ISP (в сторону BR-RTR)</td><td><code>web.au-team.irpo</code></td><td>A</td><td><code>172.16.2.1</code></td></tr>
+    </table>
+  </div>
+</main>
+<script>
+function calc(){const p=+document.getElementById('sel').value,t=2**(32-p),u=t-2;document.getElementById('res').innerHTML=`Маска: <code>255.255.255.${256-t}</code> | Рабочих хостов: <strong>${u}</strong> (<code>.1 – .${u}</code>)`;}
+</script>
+<script src="/assets/hub-ui.js"></script>
+<script src="/assets/hub-progress.js"></script>
+<script src="/assets/hub-nav.js"></script>
+<script src="/assets/hub-panic.js"></script>
+<script src="/assets/hub-guard.js"></script>
+</body>
+</html>

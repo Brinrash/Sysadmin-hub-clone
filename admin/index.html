@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[SYSADMIN_HUB :: TEACHER_TTY]</title>
+<style>
+  :root { --bg: #050806; --fg: #33ff66; --dim: #1b7a34; --amber: #ffb000; --red: #ff3333; }
+  * { box-sizing: border-box; font-family: "JetBrains Mono", Consolas, monospace; }
+  body { margin: 0; background: var(--bg); color: var(--fg); padding: 20px; line-height: 1.45; }
+  .tty-wrap { max-width: 920px; margin: 0 auto; }
+  .box { border: 1px dashed var(--dim); padding: 14px 16px; margin-bottom: 18px; }
+  .box-title { color: var(--amber); font-weight: bold; margin-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .ascii-btn { background: transparent; border: none; color: var(--fg); cursor: pointer; padding: 5px 0; font-size: 0.9rem; text-align: left; display: block; width: 100%; }
+  .ascii-btn:hover { color: var(--amber); background: rgba(51, 255, 102, 0.08); }
+  .ascii-btn.active { color: var(--amber); font-weight: bold; }
+  .inline-btn { background: transparent; border: 1px solid var(--fg); color: var(--fg); padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
+  .inline-btn:hover { background: var(--fg); color: var(--bg); font-weight: bold; }
+  .inline-btn.danger { border-color: var(--red); color: var(--red); }
+  .inline-btn.danger:hover { background: var(--red); color: #fff; }
+  input.tty-input { background: #000; border: 1px solid var(--dim); color: var(--fg); padding: 7px 10px; font-size: 0.9rem; outline: none; }
+  input.tty-input:focus { border-color: var(--amber); }
+  .nav-bar { margin-bottom: 16px; font-size: 0.88rem; }
+  .nav-bar a { color: var(--fg); text-decoration: none; margin-right: 14px; }
+  .nav-bar a:hover { color: var(--amber); text-decoration: underline; }
+  #adminPanel { display: none; }
+</style>
+</head>
+<body>
+<div class="tty-wrap">
+  <div id="authScreen" class="box" style="max-width:480px;margin:60px auto;">
+    <div class="box-title">+---[ TEACHER_AUTH :: RESET_ON_REFRESH ]---+</div>
+    <p style="font-size:0.86rem;margin:8px 0 12px;">root@exam-hub:~# enter_access_password</p>
+    <div style="display:flex;gap:8px;">
+      <input type="password" id="passInput" class="tty-input" placeholder="PASSWORD..." style="flex:1;" autofocus>
+      <button class="inline-btn" id="loginBtn">[ AUTH ]</button>
+    </div>
+    <div id="authErr" style="color:var(--red);font-size:0.84rem;margin-top:8px;"></div>
+  </div>
+
+  <div id="adminPanel">
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <span>SESSION: <b style="color:var(--amber);">TEACHER@LOCAL-REPO</b></span> |
+        <span id="syncStatus" style="color:var(--fg);">[ SYNCED ]</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <a href="../index.html" style="color:var(--fg);text-decoration:none;font-size:0.85rem;">[ &lt;- НА ГЛАВНУЮ ]</a>
+        <button class="inline-btn danger" id="logoutBtn">[ LOCK (F5) ]</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <div class="box-title">+---[ 01. GLOBAL_GUARD_MODE (ДЛЯ ВСЕХ ПК) ]---+</div>
+        <button class="ascii-btn" data-mode="auto"><span class="mark">( )</span> AUTO :: Блокировать только /exam/</button>
+        <button class="ascii-btn" data-mode="on"><span class="mark">( )</span> LOCK_ALL :: Запретить копирование ВЕЗДЕ</button>
+        <button class="ascii-btn" data-mode="off"><span class="mark">( )</span> UNLOCK_ALL :: Разрешить копирование ВЕЗДЕ</button>
+      </div>
+
+      <div class="box">
+        <div class="box-title">+---[ 02. SUBSYSTEM_FLAGS ]---+</div>
+        <button class="ascii-btn" data-flag="blockCopy"><span class="mark">[ ]</span> BLOCK_SELECT_COPY (Выделение, ПКМ, Ctrl+C)</button>
+        <button class="ascii-btn" data-flag="blockButtons"><span class="mark">[ ]</span> DISABLE_CP_BTNS (Кнопки «Копировать» .btn-cp)</button>
+        <button class="ascii-btn" data-flag="blockDevtools"><span class="mark">[ ]</span> BLOCK_DEVTOOLS (F12, Ctrl+U, Ctrl+S, Ctrl+P)</button>
+        <button class="ascii-btn" data-flag="blockPanic"><span class="mark">[ ]</span> HIDE_PANIC_BTN (Скрыть «🛡 Скрыть Esc»)</button>
+        <button class="ascii-btn" data-flag="trackBlur"><span class="mark">[ ]</span> LOG_TAB_SWITCH (Лог ухода со вкладки)</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">+---[ 03. BROADCAST_MESSAGE (ОБЪЯВЛЕНИЕ НА ЭКРАНЫ СТУДЕНТОВ) ]---+</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="bannerInput" class="tty-input" placeholder="Текст объявления (оставьте пустым, чтобы убрать)..." style="flex:1;min-width:260px;">
+        <button class="inline-btn" id="sendBannerBtn">[ ОТПРАВИТЬ ВСЕМ ]</button>
+        <button class="inline-btn" id="clearBannerBtn">[ УБРАТЬ ]</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Пароль хранится ТОЛЬКО в оперативной памяти. При любом F5 он сбрасывается.
+  let sessionPass = '';
+  let state = { mode: 'auto', blockCopy: true, blockButtons: true, blockDevtools: true, blockPanic: true, trackBlur: true, banner: '' };
+
+  const authScreen = document.getElementById('authScreen');
+  const adminPanel = document.getElementById('adminPanel');
+  const passInput = document.getElementById('passInput');
+  const authErr = document.getElementById('authErr');
+  const statusEl = document.getElementById('syncStatus');
+
+  async function apiCall(patch) {
+    return fetch('/api/guard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: sessionPass, patch: patch || null })
+    });
+  }
+
+  async function tryLogin() {
+    sessionPass = passInput.value;
+    authErr.textContent = '[ CHECKING... ]';
+    const res = await apiCall(null);
+    if (res.ok) {
+      const data = await res.json();
+      state = Object.assign(state, data.state);
+      passInput.value = '';
+      authScreen.style.display = 'none';
+      adminPanel.style.display = 'block';
+      document.getElementById('bannerInput').value = state.banner || '';
+      renderUI();
+    } else {
+      sessionPass = '';
+      authErr.textContent = '[ERR] ACCESS DENIED: INVALID PASSWORD';
+      passInput.value = '';
+      passInput.focus();
+    }
+  }
+
+  document.getElementById('loginBtn').onclick = tryLogin;
+  passInput.onkeydown = (e) => { if (e.key === 'Enter') tryLogin(); };
+  document.getElementById('logoutBtn').onclick = () => location.reload();
+
+  async function pushState(patch) {
+    statusEl.textContent = '[ SAVING... ]';
+    statusEl.style.color = 'var(--amber)';
+    const res = await apiCall(patch);
+    if (res.ok) {
+      const data = await res.json();
+      state = data.state;
+      statusEl.textContent = '[ SAVED & LIVE ]';
+      statusEl.style.color = 'var(--fg)';
+      renderUI();
+    } else {
+      location.reload();
+    }
+  }
+
+  function renderUI() {
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      const on = btn.dataset.mode === state.mode;
+      btn.classList.toggle('active', on);
+      btn.querySelector('.mark').textContent = on ? '(*)' : '( )';
+    });
+    document.querySelectorAll('[data-flag]').forEach((btn) => {
+      const on = !!state[btn.dataset.flag];
+      btn.classList.toggle('active', on);
+      btn.querySelector('.mark').textContent = on ? '[X]' : '[ ]';
+    });
+  }
+
+  document.querySelectorAll('[data-mode]').forEach((btn) => {
+    btn.onclick = () => pushState({ mode: btn.dataset.mode });
+  });
+  document.querySelectorAll('[data-flag]').forEach((btn) => {
+    btn.onclick = () => pushState({ [btn.dataset.flag]: !state[btn.dataset.flag] });
+  });
+
+  document.getElementById('sendBannerBtn').onclick = () => pushState({ banner: document.getElementById('bannerInput').value });
+  document.getElementById('clearBannerBtn').onclick = () => { document.getElementById('bannerInput').value = ''; pushState({ banner: '' }); };
+})();
+</script>
+</body>
+</html>

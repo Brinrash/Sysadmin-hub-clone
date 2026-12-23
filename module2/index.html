@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Модуль 2: Сервисы — SysAdmin Hub</title><link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .module-hero { border:1px dashed var(--border); background:#060b07; padding:16px 18px; margin:14px 0 20px; }
+  .module-hero strong { color:var(--amber); }
+  .tagline { color:var(--muted); font-size:.86rem; }
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:10px 0 14px; }
+  .item { background:rgba(15,23,42,.35); border:1px solid var(--border); padding:12px; }
+  .item strong { display:block; color:var(--amber); margin-bottom:5px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:.84rem; }
+  th,td { border:1px dashed var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--amber); background:#0b140d; }
+  .c-head { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0b140d; border:1px dashed var(--border); border-bottom:0; color:var(--amber); padding:7px 10px; margin-top:10px; }
+  .c-head span { font-size:.84rem; }
+  .btn-cp { cursor:pointer; padding:4px 10px; background:#000; border:1px solid var(--amber); color:var(--amber); font-weight:700; font-size:.78rem; }
+  .btn-cp.ok { background:var(--green); color:#000; }
+  pre { margin:0 0 14px; padding:12px; overflow:auto; white-space:pre; background:#000; border:1px dashed var(--border); color:#33ff66; font: .82rem/1.5 Consolas, monospace; }
+  .note { border-left:3px solid var(--amber); padding:10px 12px; background:#111009; color:#e7e7d0; margin:12px 0; }
+  .warn { border-left-color:#f97316; background:#170d07; }
+  .okbox { border-left-color:var(--green); }
+  .step-list { padding-left:22px; }
+  .step-list li { margin:7px 0; }
+  .pill { display:inline-block; border:1px solid var(--amber); padding:2px 8px; color:var(--amber); font-size:.75rem; margin-right:6px; }
+  .copy-all { margin:8px 0 16px; border:1px solid var(--green); color:var(--green); background:#001006; padding:7px 12px; cursor:pointer; }
+  .checklist label { display:block; margin:8px 0; }
+  .source-line { color:var(--muted); font-size:.78rem; border-top:1px dashed var(--border); padding-top:10px; margin-top:20px; }
+  .choice-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:18px; }
+  .choice { display:block; padding:18px; border:1px dashed var(--border); text-decoration:none; color:var(--text); background:var(--surface); }
+  .choice:hover { border-color:var(--amber); background:var(--surface-hover); }
+  .choice h2 { margin-top:0; }
+  .choice .action { color:var(--amber); font-weight:700; }
+  @media(max-width:820px) { .grid-2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body><aside><div class="logo">🛠 SysAdmin Hub<small>Специальность 09.02.06</small></div>
+<div class="nav-title">Режим модуля</div>
+<a href="trenazher/index.html" class="nav-link ">🎓 Тренажёр</a>
+<a href="exam/index.html" class="nav-link ">⚡ Экзамен (шпаргалка)</a>
+<div class="nav-title">Навигация хаба</div>
+<a href="../../index.html" class="nav-link">🗺 Схема и регламент</a>
+<a href="../../tables/index.html" class="nav-link">📊 Таблицы IP и DNS</a>
+<a href="../../module1/index.html" class="nav-link ">🌐 Модуль 1: Сеть</a>
+<a href="../../module2/index.html" class="nav-link active">🖥 Модуль 2: Сервисы</a>
+<a href="../../module3/index.html" class="nav-link ">🔐 Модуль 3: Эксплуатация и безопасность</a>
+<a href="../../docs/index.html" class="nav-link">📚 Документы КИМ</a>
+    <a href="../../debug/index.html" class="nav-link">🩺 Диагностика</a></aside><main>
+<div class="tagline"><a href="../../index.html">Главная</a> / <a href="../index.html">Модуль 2</a> / Выбор режима</div>
+
+
+<h1>МОДУЛЬ 2: СЕРВИСЫ</h1>
+<p class="desc">Организация сетевого администрирования операционных систем. Отдельный предварительно настроенный стенд.</p>
+<div class="module-hero"><strong>Время выполнения: 60 минут.</strong><br><span class="tagline">КИМ 09.02.06-3-2027 · Задание 2 · Основные узлы: BR-SRV, HQ-SRV, HQ-CLI, ISP, HQ-RTR, BR-RTR.</span></div>
+<div class="card"><strong>Содержание задания</strong><p>Samba AD и доменные пользователи, RAID 0 и NFS, Chrony, Ansible, Docker Compose, Apache + MariaDB, статическая трансляция портов и установка браузера.</p></div>
+<div class="choice-grid">
+<a class="choice" href="exam/index.html"><h2>⚡ Экзамен — шпаргалка</h2><p>Порядок выполнения, критерии проверки, команды и шаблоны конфигураций с копированием.</p><span class="action">Открыть шпаргалку →</span></a>
+<a class="choice" href="trenazher/index.html"><h2>🎓 Тренажёр</h2><p>Пошаговое объяснение каждого пункта, что проверить и какие ошибки чаще всего встречаются.</p><span class="action">Открыть тренажёр →</span></a>
+</div>
+<div class="source-line">Основание: КИМ, раздел «Задание 2», стр. 50–55; методические рекомендации, стр. 2–3.</div>
+
+</main>
+<script src="/assets/hub-ui.js"></script>
+<script src="/assets/hub-progress.js"></script>
+<script src="/assets/hub-nav.js"></script>
+<script src="/assets/hub-panic.js"></script>
+<script src="/assets/hub-guard.js"></script>
+<script>
+function copyAllBlocks(){
+  const blocks=[...document.querySelectorAll('main pre')].map(x=>x.innerText).filter(Boolean);
+  const payload=blocks.join('\n\n# --------------------\n\n');
+  const ta=document.createElement('textarea'); ta.value=payload; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  let ok=false; try{ok=document.execCommand('copy');}catch(e){}
+  if(navigator.clipboard && window.isSecureContext){navigator.clipboard.writeText(payload).then(()=>{document.getElementById('copyAllStatus').textContent='Все блоки скопированы';}).catch(()=>{document.getElementById('copyAllStatus').textContent=ok?'Все блоки скопированы':'Выделите блоки вручную';});}
+  else document.getElementById('copyAllStatus').textContent=ok?'Все блоки скопированы':'Выделите блоки вручную';
+  ta.remove();
+}
+</script>
+</body></html>

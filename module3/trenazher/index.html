@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Модуль 3 — SysAdmin Hub</title><link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .module-hero { border:1px dashed var(--border); background:#060b07; padding:16px 18px; margin:14px 0 20px; }
+  .module-hero strong { color:var(--amber); }
+  .tagline { color:var(--muted); font-size:.86rem; }
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:10px 0 14px; }
+  .item { background:rgba(15,23,42,.35); border:1px solid var(--border); padding:12px; }
+  .item strong { display:block; color:var(--amber); margin-bottom:5px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:.84rem; }
+  th,td { border:1px dashed var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--amber); background:#0b140d; }
+  .c-head { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0b140d; border:1px dashed var(--border); border-bottom:0; color:var(--amber); padding:7px 10px; margin-top:10px; }
+  .c-head span { font-size:.84rem; }
+  .btn-cp { cursor:pointer; padding:4px 10px; background:#000; border:1px solid var(--amber); color:var(--amber); font-weight:700; font-size:.78rem; }
+  .btn-cp.ok { background:var(--green); color:#000; }
+  pre { margin:0 0 14px; padding:12px; overflow:auto; white-space:pre; background:#000; border:1px dashed var(--border); color:#33ff66; font: .82rem/1.5 Consolas, monospace; }
+  .note { border-left:3px solid var(--amber); padding:10px 12px; background:#111009; color:#e7e7d0; margin:12px 0; }
+  .warn { border-left-color:#f97316; background:#170d07; }
+  .okbox { border-left-color:var(--green); }
+  .step-list { padding-left:22px; }
+  .step-list li { margin:7px 0; }
+  .pill { display:inline-block; border:1px solid var(--amber); padding:2px 8px; color:var(--amber); font-size:.75rem; margin-right:6px; }
+  .copy-all { margin:8px 0 16px; border:1px solid var(--green); color:var(--green); background:#001006; padding:7px 12px; cursor:pointer; }
+  .checklist label { display:block; margin:8px 0; }
+  .source-line { color:var(--muted); font-size:.78rem; border-top:1px dashed var(--border); padding-top:10px; margin-top:20px; }
+  .choice-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:18px; }
+  .choice { display:block; padding:18px; border:1px dashed var(--border); text-decoration:none; color:var(--text); background:var(--surface); }
+  .choice:hover { border-color:var(--amber); background:var(--surface-hover); }
+  .choice h2 { margin-top:0; }
+  .choice .action { color:var(--amber); font-weight:700; }
+  @media(max-width:820px) { .grid-2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body><aside><div class="logo">🛠 SysAdmin Hub<small>Специальность 09.02.06</small></div>
+<div class="nav-title">Режим модуля</div>
+<a href="../trenazher/index.html" class="nav-link active">🎓 Тренажёр</a>
+<a href="../exam/index.html" class="nav-link ">⚡ Экзамен (шпаргалка)</a>
+<div class="nav-title">Навигация хаба</div>
+<a href="../../index.html" class="nav-link">🗺 Схема и регламент</a>
+<a href="../../tables/index.html" class="nav-link">📊 Таблицы IP и DNS</a>
+<a href="../../module1/index.html" class="nav-link ">🌐 Модуль 1: Сеть</a>
+<a href="../../module2/index.html" class="nav-link ">🖥 Модуль 2: Сервисы</a>
+<a href="../../module3/index.html" class="nav-link ">🔐 Модуль 3: Эксплуатация и безопасность</a>
+<a href="../../docs/index.html" class="nav-link">📚 Документы КИМ</a>
+    <a href="../../debug/index.html" class="nav-link">🩺 Диагностика</a></aside><main>
+<div class="tagline"><a href="../../index.html">Главная</a> / <a href="../index.html">Модуль 3</a> / Тренажёр</div>
+<button class="copy-all" onclick="copyAllBlocks()">⧉ Скопировать все блоки команд</button> <span id="copyAllStatus" class="tagline" aria-live="polite"></span>
+<h1>🎓 МОДУЛЬ 3: ТРЕНАЖЁР</h1>
+<p class="desc">Практика по девяти разделам задания 3. Проходи этапы последовательно и проверяй результат на клиенте.</p>
+<div class="module-hero"><strong>90 минут.</strong> Главный риск задания — оставить сервис настроенным локально, но не проверить доступ со стороны клиента. Каждый сервис проверяй с HQ-CLI или с соседнего узла, как требует пункт.</div>
+<h2>1. Импорт пользователей</h2><div class="card"><p>Найди Additional.iso, прочитай скрипт import.sh и users.csv. После импорта проверь наличие доменных пользователей и их вход на HQ-CLI.</p><ul><li>Не меняй CSV до чтения структуры файла.</li><li>Проверь, что пароль и атрибуты импортированы, а не назначены значения по умолчанию.</li><li>Тестируй логин на клиентской машине.</li></ul></div>
+<h2>2–3. Reverse proxy и web-аутентификация</h2><div class="card"><p>Сначала убедись, что каждый backend доступен по своему внутреннему IP и порту. Затем добавь виртуальные хосты в Nginx ISP, настрой передачу заголовков Host и X-Forwarded-For. Для web.au-team.irpo добавь basic/web authentication с заданной записью WEB.</p><p><strong>Проверки:</strong> открыть оба домена в браузере; web должен запросить логин и пароль, docker должен показывать testapp; после успешной аутентификации web должен открываться.</p><div class="c-head"><span>Nginx · тест конфигурации и HTTP-коды</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>nginx -t
+systemctl reload nginx
+curl -I -H &quot;Host: web.au-team.irpo&quot; http://&lt;ISP_IP&gt;/
+curl -I -H &quot;Host: docker.au-team.irpo&quot; http://&lt;ISP_IP&gt;/</pre></div>
+<h2>4. CA и HTTPS</h2><div class="card"><p>Создай иерархию доверия: корневой CA → сертификаты двух веб-серверов. Сертификаты должны быть действительны 30 дней. Корневой сертификат необходимо установить в доверенные на HQ-CLI. Затем измени upstream-схемы reverse proxy с HTTP на HTTPS и включи проверку сертификатов соответствующим образом.</p><p>Критерий успеха — в браузере HQ-CLI оба HTTPS-домена открываются без предупреждений. Обращай внимание на SAN (оба доменных имени), срок действия, цепочку сертификатов и имя сервера.</p></div>
+<h2>5. Мониторинг atop</h2><div class="card"><p>Настрой сервисный режим сбора, а не только интерактивный запуск. Интервал — 420 секунд. Убедись, что есть записи после ожидания интервала и доступны данные по CPU, памяти, диску и сети.</p><div class="c-head"><span>Проверки atop</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>systemctl status atop --no-pager
+ps -ef | grep [a]top
+# Открой актуальный лог atop в режиме чтения штатной командой установленной версии.</pre></div>
+<h2>6. CUPS PDF</h2><div class="card"><p>Опубликуй виртуальную PDF-очередь на HQ-SRV, разреши клиентский доступ в рамках стенда, добавь очередь на HQ-CLI и установи её по умолчанию. Проверь тестовую печать в PDF и расположение сохранённого файла.</p><div class="c-head"><span>Проверки CUPS</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>lpstat -t
+lpstat -p
+lpstat -d
+lpoptions -d &lt;ИМЯ_ОЧЕРЕДИ&gt;</pre></div>
+<h2>7. Ansible inventory report</h2><div class="card"><p>На BR-SRV собери hostname и IP для HQ-SRV и HQ-CLI. Плейбук хранится в /etc/ansible, отчёты — в PC-INFO и имеют имена hq-srv.yml и hq-cli.yml. Проверяй содержимое файлов, а не только статус playbook.</p><div class="c-head"><span>Проверки отчётов</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>ansible -i /etc/ansible/hosts clients -m ping
+ansible-playbook -i /etc/ansible/hosts /etc/ansible/inventory_report.yml
+find /etc/ansible/PC-INFO -maxdepth 1 -type f -name &quot;*.yml&quot; -print
+cat /etc/ansible/PC-INFO/hq-srv.yml
+cat /etc/ansible/PC-INFO/hq-cli.yml</pre></div>
+<h2>8. fail2ban</h2><div class="card"><p>Проверь фактический SSH-порт, включи jail sshd, задай maxretry=3 и bantime=60 секунд. Не тестируй блокировку с единственной административной сессии: оставь консоль/резервный способ доступа.</p><div class="c-head"><span>Проверки fail2ban</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>fail2ban-client -t
+fail2ban-client status
+fail2ban-client status sshd
+journalctl -u fail2ban --since &quot;10 minutes ago&quot;</pre></div>
+<h2>9. Резервное копирование</h2><div class="card"><p>Создай учётную запись управления и подразделение irpo, установи агент узла хранения на HQ-CLI, выбери /backup в качестве хранилища. План должен охватывать /etc и все подкаталоги HQ-SRV. Важно проверить не только расписание, но и фактический успешный запуск и состав копии.</p></div>
+<h2>Типичные ошибки по КИМ</h2><div class="card"><ul><li>Reverse proxy: неверное имя backend, порт или DNS.</li><li>Web auth: неправильный логин/пароль.</li><li>CA: алгоритм, срок, SAN или недоверенная цепочка.</li><li>atop: неправильный интервал.</li><li>CUPS: очередь не опубликована или не является принтером по умолчанию.</li><li>Ansible: неверные пути и формат отчётов.</li><li>fail2ban: неверный SSH-порт или длительность бана.</li><li>Backup: выбран не тот источник или узел хранения.</li></ul></div>
+<div class="source-line">Типовые ошибки и вариативные параметры сверены с методическими рекомендациями, стр. 4; требования — КИМ, стр. 56–61.</div>
+</main>
+<script src="/assets/hub-ui.js"></script>
+<script src="/assets/hub-progress.js"></script>
+<script src="/assets/hub-nav.js"></script>
+<script src="/assets/hub-panic.js"></script>
+<script src="/assets/hub-guard.js"></script>
+<script>
+function copyAllBlocks(){
+  const blocks=[...document.querySelectorAll('main pre')].map(x=>x.innerText).filter(Boolean);
+  const payload=blocks.join('\n\n# --------------------\n\n');
+  const ta=document.createElement('textarea'); ta.value=payload; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  let ok=false; try{ok=document.execCommand('copy');}catch(e){}
+  if(navigator.clipboard && window.isSecureContext){navigator.clipboard.writeText(payload).then(()=>{document.getElementById('copyAllStatus').textContent='Все блоки скопированы';}).catch(()=>{document.getElementById('copyAllStatus').textContent=ok?'Все блоки скопированы':'Выделите блоки вручную';});}
+  else document.getElementById('copyAllStatus').textContent=ok?'Все блоки скопированы':'Выделите блоки вручную';
+  ta.remove();
+}
+</script>
+</body></html>

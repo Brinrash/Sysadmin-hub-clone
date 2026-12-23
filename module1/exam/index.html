@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экзамен: Модуль 1 — SysAdmin Hub</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  h2 { font-size: 1.22rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; margin: 28px 0 14px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; background: rgba(251,191,36,0.15); color: var(--amber); margin-right: 6px; margin-bottom: 8px; }
+  .badge-b { background: rgba(56,189,248,0.15); color: var(--accent); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 10px 0 14px; }
+  .item { background: rgba(15,23,42,0.75); border: 1px solid var(--border); border-radius: 10px; padding: 13px; font-size: 0.88rem; }
+  .item strong { display: block; color: var(--amber); margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.85rem; background: rgba(15,23,42,0.75); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 8px 11px; border: 1px solid var(--border); text-align: left; }
+  th { background: rgba(30,41,59,0.95); color: var(--amber); }
+  code { font-family: "JetBrains Mono", Consolas, monospace; background: #060911; padding: 2px 5px; border-radius: 4px; color: #7dd3fc; font-size: 0.88em; }
+  .c-head { display: flex; justify-content: space-between; align-items: center; background: rgba(30,41,59,0.9); border: 1px solid var(--border); border-bottom: none; padding: 7px 12px; border-radius: 8px 8px 0 0; font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
+  .btn-cp { background: var(--amber); color: #090d16; border: none; border-radius: 4px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .btn-cp.ok { background: var(--green); }
+  pre { margin: 0 0 12px; background: #060911; border: 1px solid var(--border); border-radius: 0 0 8px 8px; padding: 12px; overflow-x: auto; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.82rem; color: #e2e8f0; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">🛠 SysAdmin Hub<small>Специальность 09.02.06</small></div>
+  <div class="nav-title">Режим Модуля 1</div>
+  <a href="../trenazher/index.html" class="nav-link">🎓 Тренажёр (с теорией)</a>
+  <a href="index.html" class="nav-link active" style="color:#fbbf24;border-left-color:#fbbf24;">⚡ Экзамен (шпаргалка)</a>
+  <div class="nav-title">Навигация хаба</div>
+  <a href="../../index.html" class="nav-link">🗺 Схема и регламент</a>
+  <a href="../../tables/index.html" class="nav-link">📊 Таблицы IP и DNS</a>
+  <a href="../index.html" class="nav-link">🌐 Модуль 1: Выбор</a>
+  <a href="../../module2/index.html" class="nav-link">🖥 Модуль 2: Сервисы</a>
+  <a href="../../module3/index.html" class="nav-link">🔐 Модуль 3: Безопасность</a>
+  <a href="../../debug/index.html" class="nav-link">🩺 Диагностика</a>
+</aside>
+<main>
+  <h1 style="color:var(--amber);">⚡ Модуль 1: Боевая шпаргалка (09.02.06)</h1>
+  <p class="desc">Единый стиль с тренажёром: ключевые параметры каждой машины, таблицы IP/DNS и готовые блоки с копированием.</p>
+
+  <h2>1. Коммутация Proxmox и Сводная таблица IP</h2>
+  <div class="card">
+    <div class="grid-2">
+      <div class="item"><strong>Proxmox Bridge (HQ-SW)</strong><code>VLAN aware = Yes</code> на мосту <code>vmbrX</code>. У <code>HQ-RTR (ens20)</code> тег пустой (Trunk).</div>
+      <div class="item"><strong>Теги Access-портов</strong>На <code>HQ-SRV (ens18)</code> ставим VLAN Tag <code>100</code>, на <code>HQ-CLI (ens18)</code> — VLAN Tag <code>200</code>.</div>
+    </div>
+    <table>
+      <tr><th>Машина</th><th>Интерфейсы</th><th>IP-адрес / Маска</th><th>Шлюз</th></tr>
+      <tr><td><strong>ISP</strong></td><td>ens18 / ens19 / ens20</td><td>DHCP | 172.16.1.1/28 | 172.16.2.1/28</td><td>DHCP</td></tr>
+      <tr><td><strong>HQ-RTR</strong></td><td>ens19 | ens20.{100,200,999} | gre1</td><td>172.16.1.2/28 | .1.1/27, .2.1/28, .3.1/29 | 10.10.10.1/30</td><td>172.16.1.1</td></tr>
+      <tr><td><strong>HQ-SRV</strong></td><td>ens18 (VLAN 100)</td><td>192.168.1.2/27 (DNS)</td><td>192.168.1.1</td></tr>
+      <tr><td><strong>HQ-CLI</strong></td><td>ens18 (VLAN 200)</td><td>DHCP (192.168.2.2–14/28)</td><td>192.168.2.1</td></tr>
+      <tr><td><strong>BR-RTR</strong></td><td>ens19 | ens20 | gre1</td><td>172.16.2.2/28 | 192.168.4.1/30 | 10.10.10.2/30</td><td>172.16.2.1</td></tr>
+      <tr><td><strong>BR-FW</strong></td><td>ens18 | ens19</td><td>192.168.4.2/30 | 192.168.5.1/28</td><td>192.168.4.1</td></tr>
+      <tr><td><strong>BR-SRV</strong></td><td>ens18 (BR-NET)</td><td>192.168.5.2/28</td><td>192.168.5.1</td></tr>
+    </table>
+  </div>
+
+  <h2>2. Настройка всех 7 машин с пояснениями</h2>
+
+  <div class="card">
+    <span class="badge">1. ISP</span><span class="badge badge-b">isp.au-team.irpo</span>
+    <div class="grid-2">
+      <div class="item"><strong>Роутинг + Интерфейсы</strong>Включаем <code>ip_forward = 1</code>, поднимаем <code>ens18</code> по DHCP и задаём статику на <code>ens19</code> / <code>ens20</code>.</div>
+      <div class="item"><strong>Выход в Интернет (PAT)</strong>Правила <code>MASQUERADE</code> выпускают сети <code>172.16.1.0/28</code> и <code>172.16.2.0/28</code> наружу.</div>
+    </div>
+    <div class="c-head"><span>ISP (от root)</span><button class="btn-cp" onclick="cp(this)">Копировать</button></div>
+    <pre>hostnamectl set-hostname isp.au-team.irpo && timedatectl set-timezone Europe/Moscow
+echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/99-forward.conf && sysctl -w net.ipv4.ip_forward=1
+mkdir -p /etc/net/ifaces/{ens18,ens19,ens20}
+printf "TYPE=eth\nBOOTPROTO=dhcp\nONBOOT=yes\n" > /etc/net/ifaces/ens18/options
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens19/options && echo "172.16.1.1/28" > /etc/net/ifaces/ens19/ipv4address
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens20/options && echo "172.16.2.1/28" > /etc/net/ifaces/ens20/ipv4address
+systemctl restart network
+iptables -t nat -F
+iptables -t nat -A POSTROUTING -s 172.16.1.0/28 -o ens18 -j MASQUERADE
+iptables -t nat -A POSTROUTING -s 172.16.2.0/28 -o ens18 -j MASQUERADE
+iptables-save > /etc/sysconfig/iptables && systemctl enable --now iptables</pre>
+  </div>
+  <div class="card">
+    <span class="badge">2. HQ-RTR</span><span class="badge badge-b">hq-rtr.au-team.irpo</span>
+    <div class="grid-2">
+      <div class="item"><strong>VLAN + GRE + DHCP</strong>Нарезаем <code>ens20.{100,200,999}</code>, поднимаем туннель <code>gre1</code> (<code>10.10.10.1/30</code>) и DHCP-пул <code>.2–.14</code> в VLAN 200.</div>
+      <div class="item"><strong>OSPF + NAT</strong><code>passive-interface default</code> глушит OSPF в локалках, оставляя обмен на <code>gre1</code> с ключом MD5 (<code>P@ssw0rd</code>).</div>
+    </div>
+    <div class="c-head"><span>HQ-RTR (от root)</span><button class="btn-cp" onclick="cp(this)">Копировать</button></div>
+    <pre>hostnamectl set-hostname hq-rtr.au-team.irpo && timedatectl set-timezone Europe/Moscow
+useradd -m -s /bin/bash net_admin && echo "net_admin:P@ssw0rd" | chpasswd && usermod -aG wheel net_admin
+echo "net_admin ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/net_admin && chmod 440 /etc/sudoers.d/net_admin
+echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/99-forward.conf && sysctl -w net.ipv4.ip_forward=1
+
+mkdir -p /etc/net/ifaces/{ens19,ens20,ens20.100,ens20.200,ens20.999,gre1}
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens19/options
+echo "172.16.1.2/28" > /etc/net/ifaces/ens19/ipv4address && echo "default via 172.16.1.1" > /etc/net/ifaces/ens19/ipv4route
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens20/options
+printf "TYPE=vlan\nHOST=ens20\nVID=100\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens20.100/options && echo "192.168.1.1/27" > /etc/net/ifaces/ens20.100/ipv4address
+printf "TYPE=vlan\nHOST=ens20\nVID=200\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens20.200/options && echo "192.168.2.1/28" > /etc/net/ifaces/ens20.200/ipv4address
+printf "TYPE=vlan\nHOST=ens20\nVID=999\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens20.999/options && echo "192.168.3.1/29" > /etc/net/ifaces/ens20.999/ipv4address
+printf "TYPE=iptun\nTUNTYPE=gre\nTUNLOCAL=172.16.1.2\nTUNREMOTE=172.16.2.2\nTUNTTL=64\nTUNOPTIONS='ttl 64'\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/gre1/options
+echo "10.10.10.1/30" > /etc/net/ifaces/gre1/ipv4address
+systemctl restart network
+
+iptables -t nat -F && iptables -t nat -A POSTROUTING -s 192.168.0.0/16 -o ens19 -j MASQUERADE
+iptables-save > /etc/sysconfig/iptables && systemctl enable --now iptables
+
+echo "DHCPDARGS=ens20.200" > /etc/sysconfig/dhcpd
+cat << 'EOC' > /etc/dhcp/dhcpd.conf
+ddns-update-style none;
+default-lease-time 600;
+max-lease-time 7200;
+authoritative;
+subnet 192.168.2.0 netmask 255.255.255.240 {
+  range 192.168.2.2 192.168.2.14;
+  option routers 192.168.2.1;
+  option domain-name-servers 192.168.1.2;
+  option domain-name "au-team.irpo";
+}
+EOC
+systemctl enable --now dhcpd
+
+sed -i 's/ospfd=no/ospfd=yes/' /etc/frr/daemons
+cat << 'EOC' > /etc/frr/frr.conf
+frr defaults traditional
+hostname hq-rtr.au-team.irpo
+interface gre1
+ no ip ospf passive
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 P@ssw0rd
+router ospf
+ passive-interface default
+ network 10.10.10.0/30 area 0
+ network 192.168.1.0/27 area 0
+ network 192.168.2.0/28 area 0
+ network 192.168.3.0/29 area 0
+EOC
+chown frr:frr /etc/frr/frr.conf && systemctl enable --now frr && systemctl restart frr</pre>
+  </div>
+
+  <div class="card">
+    <span class="badge">3. BR-RTR и 4. BR-FW</span><span class="badge badge-b">Филиал BR</span>
+    <div class="grid-2">
+      <div class="item"><strong>BR-RTR (OSPF на gre1 + ens20)</strong>На <code>gre1</code> включён MD5 (связь с HQ), а на <code>ens20</code> аутентификации нет (связь с фаерволом <code>BR-FW</code>).</div>
+      <div class="item"><strong>BR-FW (OSPF только на ens18)</strong>Анонсирует подсети <code>192.168.4.0/30</code> и <code>192.168.5.0/28</code> в сторону роутера <code>BR-RTR</code>.</div>
+    </div>
+    <div class="c-head"><span>BR-RTR (от root)</span><button class="btn-cp" onclick="cp(this)">Копировать</button></div>
+    <pre>hostnamectl set-hostname br-rtr.au-team.irpo && timedatectl set-timezone Europe/Moscow
+useradd -m -s /bin/bash net_admin && echo "net_admin:P@ssw0rd" | chpasswd && usermod -aG wheel net_admin
+echo "net_admin ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/net_admin && chmod 440 /etc/sudoers.d/net_admin
+echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/99-forward.conf && sysctl -w net.ipv4.ip_forward=1
+mkdir -p /etc/net/ifaces/{ens19,ens20,gre1}
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens19/options && echo "172.16.2.2/28" > /etc/net/ifaces/ens19/ipv4address && echo "default via 172.16.2.1" > /etc/net/ifaces/ens19/ipv4route
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens20/options && echo "192.168.4.1/30" > /etc/net/ifaces/ens20/ipv4address
+printf "TYPE=iptun\nTUNTYPE=gre\nTUNLOCAL=172.16.2.2\nTUNREMOTE=172.16.1.2\nTUNTTL=64\nTUNOPTIONS='ttl 64'\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/gre1/options && echo "10.10.10.2/30" > /etc/net/ifaces/gre1/ipv4address
+systemctl restart network
+iptables -t nat -F && iptables -t nat -A POSTROUTING -s 192.168.0.0/16 -o ens19 -j MASQUERADE
+iptables-save > /etc/sysconfig/iptables && systemctl enable --now iptables
+sed -i 's/ospfd=no/ospfd=yes/' /etc/frr/daemons
+cat << 'EOC' > /etc/frr/frr.conf
+frr defaults traditional
+hostname br-rtr.au-team.irpo
+interface gre1
+ no ip ospf passive
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 P@ssw0rd
+interface ens20
+ no ip ospf passive
+router ospf
+ passive-interface default
+ network 10.10.10.0/30 area 0
+ network 192.168.4.0/30 area 0
+EOC
+chown frr:frr /etc/frr/frr.conf && systemctl enable --now frr && systemctl restart frr</pre>
+
+    <div class="c-head"><span>BR-FW (от root)</span><button class="btn-cp" onclick="cp(this)">Копировать</button></div>
+    <pre>hostnamectl set-hostname br-fw.au-team.irpo && timedatectl set-timezone Europe/Moscow
+echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/99-forward.conf && sysctl -w net.ipv4.ip_forward=1
+mkdir -p /etc/net/ifaces/{ens18,ens19}
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens18/options && echo "192.168.4.2/30" > /etc/net/ifaces/ens18/ipv4address && echo "default via 192.168.4.1" > /etc/net/ifaces/ens18/ipv4route
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens19/options && echo "192.168.5.1/28" > /etc/net/ifaces/ens19/ipv4address
+systemctl restart network
+sed -i 's/ospfd=no/ospfd=yes/' /etc/frr/daemons
+cat << 'EOC' > /etc/frr/frr.conf
+frr defaults traditional
+hostname br-fw.au-team.irpo
+interface ens18
+ no ip ospf passive
+router ospf
+ passive-interface default
+ network 192.168.4.0/30 area 0
+ network 192.168.5.0/28 area 0
+EOC
+chown frr:frr /etc/frr/frr.conf && systemctl enable --now frr && systemctl restart frr</pre>
+  </div>
+  <div class="card">
+    <span class="badge">5. HQ-SRV</span><span class="badge badge-b">SSH 2027 + BIND9 DNS</span>
+    <div class="grid-2">
+      <div class="item"><strong>sshuser (UID 2027) + SSH</strong>Порт <code>2027</code>, вход разрешён только <code>AllowUsers sshuser</code>, максимум 2 попытки и баннер <code>Authorized access only</code>.</div>
+      <div class="item"><strong>BIND9 (Прямая и обратные зоны)</strong>Резолвит домен <code>au-team.irpo</code> (включая <code>docker</code> и <code>web</code>) и пересылает внешние запросы на <code>77.88.8.7</code> / <code>8.3</code>.</div>
+    </div>
+    <div class="c-head"><span>HQ-SRV (от root)</span><button class="btn-cp" onclick="cp(this)">Копировать</button></div>
+    <pre>hostnamectl set-hostname hq-srv.au-team.irpo && timedatectl set-timezone Europe/Moscow
+useradd -m -u 2027 -s /bin/bash sshuser && echo "sshuser:P@ssw0rd" | chpasswd && usermod -aG wheel sshuser
+echo "sshuser ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/sshuser && chmod 440 /etc/sudoers.d/sshuser
+mkdir -p /etc/net/ifaces/ens18
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens18/options
+echo "192.168.1.2/27" > /etc/net/ifaces/ens18/ipv4address && echo "default via 192.168.1.1" > /etc/net/ifaces/ens18/ipv4route
+echo "nameserver 127.0.0.1" > /etc/net/ifaces/ens18/resolv.conf
+systemctl restart network && resolvconf -u
+echo "Authorized access only" > /etc/issue.net
+printf "Port 2027\nAllowUsers sshuser\nMaxAuthTries 2\nBanner /etc/issue.net\n" >> /etc/openssh/sshd_config && systemctl restart sshd
+
+mkdir -p /etc/bind/zone
+cat << 'EOC' > /etc/bind/options.conf
+options {
+    version "unknown";
+    directory "/etc/bind/zone";
+    listen-on { 127.0.0.1; 192.168.1.2; };
+    allow-query { any; };
+    allow-recursion { 127.0.0.1; 192.168.0.0/16; 10.10.10.0/30; };
+    forwarders { 77.88.8.7; 77.88.8.3; };
+    dnssec-validation no;
+};
+EOC
+cat << 'EOC' > /etc/bind/local.conf
+zone "au-team.irpo" { type master; file "au-team.irpo.db"; };
+zone "1.168.192.in-addr.arpa" { type master; file "1.168.192.db"; };
+zone "2.168.192.in-addr.arpa" { type master; file "2.168.192.db"; };
+zone "4.168.192.in-addr.arpa" { type master; file "4.168.192.db"; };
+zone "5.168.192.in-addr.arpa" { type master; file "5.168.192.db"; };
+EOC
+cat << 'EOC' > /etc/bind/zone/au-team.irpo.db
+$TTL 1D
+@ IN SOA hq-srv.au-team.irpo. root.au-team.irpo. ( 2026121001 1D 1H 1W 3H )
+@ IN NS hq-srv.au-team.irpo.
+hq-rtr IN A 192.168.1.1
+hq-srv IN A 192.168.1.2
+hq-cli IN A 192.168.2.2
+br-rtr IN A 192.168.4.1
+br-fw IN A 192.168.4.2
+br-srv IN A 192.168.5.2
+docker IN A 172.16.1.1
+web IN A 172.16.2.1
+EOC
+printf '$TTL 1D\n@ IN SOA hq-srv.au-team.irpo. root.au-team.irpo. ( 2026121001 1D 1H 1W 3H )\n@ IN NS hq-srv.au-team.irpo.\n1 IN PTR hq-rtr.au-team.irpo.\n2 IN PTR hq-srv.au-team.irpo.\n' > /etc/bind/zone/1.168.192.db
+printf '$TTL 1D\n@ IN SOA hq-srv.au-team.irpo. root.au-team.irpo. ( 2026121001 1D 1H 1W 3H )\n@ IN NS hq-srv.au-team.irpo.\n2 IN PTR hq-cli.au-team.irpo.\n' > /etc/bind/zone/2.168.192.db
+printf '$TTL 1D\n@ IN SOA hq-srv.au-team.irpo. root.au-team.irpo. ( 2026121001 1D 1H 1W 3H )\n@ IN NS hq-srv.au-team.irpo.\n1 IN PTR br-rtr.au-team.irpo.\n2 IN PTR br-fw.au-team.irpo.\n' > /etc/bind/zone/4.168.192.db
+printf '$TTL 1D\n@ IN SOA hq-srv.au-team.irpo. root.au-team.irpo. ( 2026121001 1D 1H 1W 3H )\n@ IN NS hq-srv.au-team.irpo.\n2 IN PTR br-srv.au-team.irpo.\n' > /etc/bind/zone/5.168.192.db
+chown -R named:named /etc/bind/zone && named-checkconf -z && systemctl enable --now bind</pre>
+  </div>
+
+  <div class="card">
+    <span class="badge">6. BR-SRV и 7. HQ-CLI</span><span class="badge badge-b">Сервер филиала и Клиент</span>
+    <div class="grid-2">
+      <div class="item"><strong>BR-SRV (SSH 2027 + DNS 192.168.1.2)</strong>DNS-запросы идут через GRE-туннель на <code>HQ-SRV</code>. Настройки SSH идентичны <code>HQ-SRV</code>.</div>
+      <div class="item"><strong>HQ-CLI (Очистка + DHCP)</strong>Перед включением <code>BOOTPROTO=dhcp</code> удаляем старые файлы статики, чтобы не было конфликта маршрутов.</div>
+    </div>
+    <div class="c-head"><span>BR-SRV (от root)</span><button class="btn-cp" onclick="cp(this)">Копировать</button></div>
+    <pre>hostnamectl set-hostname br-srv.au-team.irpo && timedatectl set-timezone Europe/Moscow
+useradd -m -u 2027 -s /bin/bash sshuser && echo "sshuser:P@ssw0rd" | chpasswd && usermod -aG wheel sshuser
+echo "sshuser ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/sshuser && chmod 440 /etc/sudoers.d/sshuser
+mkdir -p /etc/net/ifaces/ens18
+printf "TYPE=eth\nBOOTPROTO=static\nONBOOT=yes\n" > /etc/net/ifaces/ens18/options
+echo "192.168.5.2/28" > /etc/net/ifaces/ens18/ipv4address && echo "default via 192.168.5.1" > /etc/net/ifaces/ens18/ipv4route
+echo "nameserver 192.168.1.2" > /etc/net/ifaces/ens18/resolv.conf
+systemctl restart network && resolvconf -u
+echo "Authorized access only" > /etc/issue.net
+printf "Port 2027\nAllowUsers sshuser\nMaxAuthTries 2\nBanner /etc/issue.net\n" >> /etc/openssh/sshd_config && systemctl restart sshd</pre>
+
+    <div class="c-head"><span>HQ-CLI (от root)</span><button class="btn-cp" onclick="cp(this)">Копировать</button></div>
+    <pre>hostnamectl set-hostname hq-cli.au-team.irpo && timedatectl set-timezone Europe/Moscow
+mkdir -p /etc/net/ifaces/ens18 && rm -f /etc/net/ifaces/ens18/{resolv.conf,ipv4address,ipv4route}
+printf "TYPE=eth\nBOOTPROTO=dhcp\nONBOOT=yes\n" > /etc/net/ifaces/ens18/options
+systemctl restart network && resolvconf -u</pre>
+  </div>
+</main>
+<script src="/assets/hub-ui.js"></script>
+<script src="/assets/hub-progress.js"></script>
+<script src="/assets/hub-nav.js"></script>
+<script src="/assets/hub-panic.js"></script>
+<script src="/assets/hub-guard.js"></script>
+</body>
+</html>

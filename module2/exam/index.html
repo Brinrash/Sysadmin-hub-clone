@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экзамен: Модуль 2 — SysAdmin Hub</title><link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .module-hero { border:1px dashed var(--border); background:#060b07; padding:16px 18px; margin:14px 0 20px; }
+  .module-hero strong { color:var(--amber); }
+  .tagline { color:var(--muted); font-size:.86rem; }
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:10px 0 14px; }
+  .item { background:rgba(15,23,42,.35); border:1px solid var(--border); padding:12px; }
+  .item strong { display:block; color:var(--amber); margin-bottom:5px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:.84rem; }
+  th,td { border:1px dashed var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { color:var(--amber); background:#0b140d; }
+  .c-head { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0b140d; border:1px dashed var(--border); border-bottom:0; color:var(--amber); padding:7px 10px; margin-top:10px; }
+  .c-head span { font-size:.84rem; }
+  .btn-cp { cursor:pointer; padding:4px 10px; background:#000; border:1px solid var(--amber); color:var(--amber); font-weight:700; font-size:.78rem; }
+  .btn-cp.ok { background:var(--green); color:#000; }
+  pre { margin:0 0 14px; padding:12px; overflow:auto; white-space:pre; background:#000; border:1px dashed var(--border); color:#33ff66; font: .82rem/1.5 Consolas, monospace; }
+  .note { border-left:3px solid var(--amber); padding:10px 12px; background:#111009; color:#e7e7d0; margin:12px 0; }
+  .warn { border-left-color:#f97316; background:#170d07; }
+  .okbox { border-left-color:var(--green); }
+  .step-list { padding-left:22px; }
+  .step-list li { margin:7px 0; }
+  .pill { display:inline-block; border:1px solid var(--amber); padding:2px 8px; color:var(--amber); font-size:.75rem; margin-right:6px; }
+  .copy-all { margin:8px 0 16px; border:1px solid var(--green); color:var(--green); background:#001006; padding:7px 12px; cursor:pointer; }
+  .checklist label { display:block; margin:8px 0; }
+  .source-line { color:var(--muted); font-size:.78rem; border-top:1px dashed var(--border); padding-top:10px; margin-top:20px; }
+  .choice-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:18px; }
+  .choice { display:block; padding:18px; border:1px dashed var(--border); text-decoration:none; color:var(--text); background:var(--surface); }
+  .choice:hover { border-color:var(--amber); background:var(--surface-hover); }
+  .choice h2 { margin-top:0; }
+  .choice .action { color:var(--amber); font-weight:700; }
+  @media(max-width:820px) { .grid-2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body><aside><div class="logo">🛠 SysAdmin Hub<small>Специальность 09.02.06</small></div>
+<div class="nav-title">Режим модуля</div>
+<a href="../trenazher/index.html" class="nav-link ">🎓 Тренажёр</a>
+<a href="../exam/index.html" class="nav-link active">⚡ Экзамен (шпаргалка)</a>
+<div class="nav-title">Навигация хаба</div>
+<a href="../../index.html" class="nav-link">🗺 Схема и регламент</a>
+<a href="../../tables/index.html" class="nav-link">📊 Таблицы IP и DNS</a>
+<a href="../../module1/index.html" class="nav-link ">🌐 Модуль 1: Сеть</a>
+<a href="../../module2/index.html" class="nav-link ">🖥 Модуль 2: Сервисы</a>
+<a href="../../module3/index.html" class="nav-link ">🔐 Модуль 3: Эксплуатация и безопасность</a>
+<a href="../../docs/index.html" class="nav-link">📚 Документы КИМ</a>
+    <a href="../../debug/index.html" class="nav-link">🩺 Диагностика</a></aside><main>
+<div class="tagline"><a href="../../index.html">Главная</a> / <a href="../index.html">Модуль 2</a> / Экзамен — шпаргалка</div>
+<button class="copy-all" onclick="copyAllBlocks()">⧉ Скопировать все блоки команд</button> <span id="copyAllStatus" class="tagline" aria-live="polite"></span>
+<h1>⚡ МОДУЛЬ 2: ЭКЗАМЕНАЦИОННАЯ ШПАРГАЛКА</h1>
+<p class="desc">Задание 2 — организация сетевого администрирования операционных систем.</p>
+<div class="module-hero"><strong>Лимит времени: 60 минут.</strong><br>Стенд отдельный и предварительно настроенный. По КИМ уже подготовлены Samba DC на BR-SRV, IP-адреса, маршрутизация, NAT, туннель, DHCP, DNS, SSH-пользователи и два дополнительных диска по 1 ГБ на HQ-SRV.</div>
+<div class="note warn"><strong>Важно:</strong> не перенастраивай подготовленные IP, NAT, GRE/маршрутизацию, DHCP, DNS и SSH без необходимости. Сверяй фактические адреса с топологией своего стенда. Все значения в угловых скобках — заполнители, их нельзя вводить буквально.</div>
+<h2>Краткий порядок выполнения</h2>
+<ol class="step-list"><li>Домен au-team.irpo: подключить HQ-CLI, создать hquser1–hquser5 и группу hq, парольная политика.</li><li>На HQ-CLI разрешить группе hq вход и строго ограниченный sudo для cat, grep, id.</li><li>На HQ-SRV собрать RAID 0 из двух дисков, ext4, автомонтирование в /raid.</li><li>Поднять NFS на /raid/nfs и автомонтирование на HQ-CLI в /mnt/nfs.</li><li>Настроить Chrony на ISP (stratum 5) и клиентов.</li><li>Настроить Ansible на BR-SRV и проверить ping-модулем четыре узла.</li><li>Развернуть testapp через Docker Compose на BR-SRV, порт 8080.</li><li>Развернуть Apache + MariaDB на HQ-SRV, импортировать dump.sql в webdb.</li><li>Сделать DNAT 8080 и SSH 2027 на HQ-RTR/BR-RTR.</li><li>Установить Яндекс Браузер на HQ-CLI и внести это в отчёт.</li></ol><h2>1. Samba AD: домен, пользователи и политика паролей</h2><p>Работа выполняется на BR-SRV, где уже работает Samba DC. В КИМ требуется подключить HQ-CLI к домену <code>au-team.irpo</code>, создать пять пользователей <code>hquser1</code>–<code>hquser5</code>, группу <code>hq</code>, минимальную длину пароля 8 символов и блокировку после 5 неудачных попыток.</p><div class="c-head"><span>BR-SRV · проверка домена и создание группы</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>samba-tool domain info 127.0.0.1
+samba-tool group add hq
+samba-tool user create hquser1
+samba-tool user create hquser2
+samba-tool user create hquser3
+samba-tool user create hquser4
+samba-tool user create hquser5
+samba-tool group addmembers hq hquser1,hquser2,hquser3,hquser4,hquser5
+samba-tool domain passwordsettings set --min-pwd-length=8 --account-lockout-threshold=5
+samba-tool group listmembers hq</pre><div class="c-head"><span>HQ-CLI · проверка DNS и обнаружение домена</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>hostnamectl
+getent hosts br-srv.au-team.irpo
+realm discover au-team.irpo
+# После успешного ввода в домен:
+realm list
+id &quot;hquser1@au-team.irpo&quot;</pre><div class="note">Команда присоединения зависит от состава пакетов и настроек клиента (realmd/SSSD или winbind) в образе. Используй предусмотренный на стенде способ ввода HQ-CLI в домен и учётную запись администратора домена; не подменяй домен другим именем.</div><div class="c-head"><span>HQ-CLI · шаблон ограниченного sudo</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>visudo -f /etc/sudoers.d/hq
+
+# Добавить правило после проверки точного имени доменной группы:
+%&lt;ДОМЕННАЯ_ГРУППА_HQ&gt; ALL=(root) /usr/bin/cat, /usr/bin/grep, /usr/bin/id
+
+# Проверить синтаксис и права:
+visudo -c
+sudo -l -U &quot;hquser1@au-team.irpo&quot;</pre><div class="note warn">Не выдавай группе ALL или ALL=(ALL). По заданию повышать привилегии можно только для cat, grep и id. Формат имени доменной группы зависит от NSS/SSSD/winbind на HQ-CLI.</div><h2>2. RAID 0 на HQ-SRV</h2><p>Два дополнительных диска по 1 ГБ объединить в массив <code>/dev/md0</code> уровня 0, создать ext4 и автоматически монтировать в <code>/raid</code>.</p><div class="c-head"><span>HQ-SRV · RAID 0 (ОПАСНО: операция стирает данные на выбранных дисках)</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+
+# ВНИМАНИЕ: замените /dev/sdb и /dev/sdc на два пустых дополнительных диска стенда.
+mdadm --create --verbose /dev/md0 --level=0 --raid-devices=2 /dev/sdb /dev/sdc
+cat /proc/mdstat
+mdadm --detail /dev/md0
+mkfs.ext4 /dev/md0
+mkdir -p /raid
+blkid /dev/md0
+# Добавьте UUID из вывода blkid в /etc/fstab:
+# UUID=&lt;UUID_МАССИВА&gt;  /raid  ext4  defaults,nofail  0  0
+mount -a
+df -hT /raid</pre><h2>3. NFS: /raid/nfs → HQ-CLI:/mnt/nfs</h2><p>Экспортировать каталог с чтением/записью только для подсети, в которой находится HQ-CLI. Впишите реальную сеть клиента из топологии стенда.</p><div class="c-head"><span>HQ-SRV · сервер NFS</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>mkdir -p /raid/nfs
+chown nobody:nobody /raid/nfs 2&gt;/dev/null || true
+
+# Строка в /etc/exports (замените сеть на подсеть HQ-CLI):
+# /raid/nfs  &lt;HQ_CLI_SUBNET/CIDR&gt;(rw,sync,no_subtree_check)
+
+exportfs -rav
+exportfs -v
+systemctl enable --now nfs-server
+systemctl status nfs-server --no-pager</pre><div class="c-head"><span>HQ-CLI · подключение и проверка NFS</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>mkdir -p /mnt/nfs
+mount -t nfs &lt;HQ_SRV_IP&gt;:/raid/nfs /mnt/nfs
+touch /mnt/nfs/check_from_hq_cli
+ls -l /mnt/nfs
+
+# Для автомонтирования добавьте в /etc/fstab:
+# &lt;HQ_SRV_IP&gt;:/raid/nfs  /mnt/nfs  nfs  _netdev,nofail,x-systemd.automount  0  0
+mount -a
+findmnt /mnt/nfs</pre><h2>4. Chrony на ISP и клиенты времени</h2><p>На ISP настроить внешний NTP-источник и локальный stratum 5. Клиенты: HQ-SRV, HQ-CLI, BR-RTR, BR-SRV.</p><div class="c-head"><span>ISP · фрагмент /etc/chrony.conf</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>server &lt;ВНЕШНИЙ_NTP_СЕРВЕР&gt; iburst
+local stratum 5
+allow &lt;СЕТЬ_КЛИЕНТОВ/CIDR&gt;
+makestep 1.0 3
+
+# Проверка после перезапуска:
+chronyc tracking
+chronyc sources -v</pre><div class="c-head"><span>Клиенты · фрагмент /etc/chrony.conf</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>server &lt;ISP_IP&gt; iburst
+makestep 1.0 3
+
+# Проверить синхронизацию:
+chronyc sources -v
+chronyc tracking
+timedatectl status</pre><h2>5. Ansible на BR-SRV</h2><p>Рабочий каталог — <code>/etc/ansible</code>. В inventory должны быть HQ-SRV, HQ-CLI, HQ-RTR и BR-RTR; каждый должен возвращать <code>pong</code> на модуль ping.</p><div class="c-head"><span>BR-SRV · /etc/ansible/hosts (адреса заполнить по стенду)</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>[exam_nodes]
+hq-srv ansible_host=&lt;HQ_SRV_IP&gt; ansible_user=sshuser
+hq-cli ansible_host=&lt;HQ_CLI_IP&gt; ansible_user=&lt;USER_FOR_CLI&gt;
+hq-rtr ansible_host=&lt;HQ_RTR_IP&gt; ansible_user=net_admin
+br-rtr ansible_host=&lt;BR_RTR_IP&gt; ansible_user=net_admin
+
+[exam_nodes:vars]
+ansible_become=true
+</pre><div class="c-head"><span>BR-SRV · проверка inventory и связи</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>cd /etc/ansible
+ansible-inventory -i hosts --list
+ansible exam_nodes -i hosts -m ping
+ansible exam_nodes -i hosts -m command -a &quot;hostname&quot;</pre><h2>6. Docker Compose на BR-SRV</h2><p>Взять предоставленные в Additional.iso образы <code>site_latest</code> и <code>mariadb_latest</code> и готовый <code>compose.yaml</code> из каталога <code>docker</code>. Не заменять их произвольными образами.</p><div class="c-head"><span>BR-SRV · запуск готового compose.yaml</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre># Смонтировать Additional.iso и перейти в его каталог docker.
+find /mnt -iname &quot;compose.yaml&quot; -o -iname &quot;*.tar&quot;
+
+# Загрузить архивы образов по их фактическим именам:
+docker load -i &lt;АРХИВ_SITE_LATEST&gt;
+docker load -i &lt;АРХИВ_MARIADB_LATEST&gt;
+
+cd &lt;КАТАЛОГ_С_COMPOSE_YAML&gt;
+docker compose up -d
+docker compose ps
+docker compose logs --tail=100</pre><div class="note">КИМ задаёт имя compose.yaml, образы site_latest и mariadb_latest и внешний порт 8080. Переменные окружения, пароли БД и внутренние имена сервисов должны браться из предоставленного compose.yaml — в исходных материалах, загруженных сюда, их содержимое не раскрыто.</div><h2>7. Apache + MariaDB на HQ-SRV</h2><p>Использовать веб-файлы и <code>dump.sql</code> из каталога <code>web</code> в Additional.iso. Создать БД <code>webdb</code>, пользователя <code>web</code> с паролем <code>P@ssw0rd</code>, импортировать дамп, поместить index.php и logo.png в корень сайта и проверить веб-приложение.</p><div class="c-head"><span>HQ-SRV · SQL для пользователя и прав (выполнить в MariaDB от администратора)</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>CREATE DATABASE IF NOT EXISTS webdb;
+CREATE USER IF NOT EXISTS &#x27;web&#x27;@&#x27;localhost&#x27; IDENTIFIED BY &#x27;P@ssw0rd&#x27;;
+GRANT ALL PRIVILEGES ON webdb.* TO &#x27;web&#x27;@&#x27;localhost&#x27;;
+FLUSH PRIVILEGES;</pre><div class="c-head"><span>HQ-SRV · импорт БД и копирование сайта (пути проверить по ISO)</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>mariadb -u root -p webdb &lt; &lt;ПУТЬ_К_dump.sql&gt;
+
+# Пример: если файлы распакованы в /mnt/Additional/web
+install -m 0644 /mnt/Additional/web/index.php &lt;WEB_ROOT&gt;/index.php
+install -m 0644 /mnt/Additional/web/logo.png &lt;WEB_ROOT&gt;/logo.png
+
+# Проверка сервиса и HTTP-ответа:
+systemctl status httpd --no-pager
+curl -I http://127.0.0.1/</pre><h2>8. Статическая трансляция портов</h2><table><tr><th>Маршрутизатор</th><th>Внешний порт</th><th>Внутреннее назначение</th></tr><tr><td>BR-RTR</td><td>TCP 8080</td><td>testapp на BR-SRV, порт 8080</td></tr><tr><td>HQ-RTR</td><td>TCP 8080</td><td>веб-приложение HQ-SRV, HTTP-порт веб-сервера</td></tr><tr><td>HQ-RTR</td><td>TCP 2027</td><td>HQ-SRV TCP 2027</td></tr><tr><td>BR-RTR</td><td>TCP 2027</td><td>BR-SRV TCP 2027</td></tr></table><div class="c-head"><span>Проверка доступности после настройки DNAT</span><button class="btn-cp" type="button" onclick="cp(this)">Копировать</button></div><pre>ss -lntp
+curl -I http://&lt;BR_RTR_EXTERNAL_IP&gt;:8080/
+curl -I http://&lt;HQ_RTR_EXTERNAL_IP&gt;:8080/
+ssh -p 2027 sshuser@&lt;HQ_RTR_EXTERNAL_IP&gt;
+ssh -p 2027 sshuser@&lt;BR_RTR_EXTERNAL_IP&gt;</pre><div class="note">Команды DNAT зависят от сетевой ОС и конкретной конфигурации интерфейсов. В задании требуется именно перенаправление портов на HQ-RTR и BR-RTR; перед настройкой уточни WAN-интерфейс и внутренние IP на выданном стенде.</div><h2>9. Яндекс Браузер и отчёт</h2><p>Установить Яндекс Браузер на HQ-CLI удобным способом и отразить факт установки в отчёте. Имя итогового отчёта: <code>ФамилияУчастникаЗадание2</code> без расширения.</p><div class="note okbox">Отчёт по каждому требующему документирования пункту должен содержать текстовое описание действий и читаемые подтверждающие снимки экрана. Название файлов — с индексом пункта и кратким описанием.</div><div class="source-line">Источник: КИМ 09.02.06-3-2027, задание 2, стр. 50–55; методические рекомендации, стр. 2–3. Заполнители IP, сети, интерфейсов и путей необходимо заменить фактическими значениями стенда.</div>
+</main>
+<script src="/assets/hub-ui.js"></script>
+<script src="/assets/hub-progress.js"></script>
+<script src="/assets/hub-nav.js"></script>
+<script src="/assets/hub-panic.js"></script>
+<script src="/assets/hub-guard.js"></script>
+<script>
+function copyAllBlocks(){
+  const blocks=[...document.querySelectorAll('main pre')].map(x=>x.innerText).filter(Boolean);
+  const payload=blocks.join('\n\n# --------------------\n\n');
+  const ta=document.createElement('textarea'); ta.value=payload; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  let ok=false; try{ok=document.execCommand('copy');}catch(e){}
+  if(navigator.clipboard && window.isSecureContext){navigator.clipboard.writeText(payload).then(()=>{document.getElementById('copyAllStatus').textContent='Все блоки скопированы';}).catch(()=>{document.getElementById('copyAllStatus').textContent=ok?'Все блоки скопированы':'Выделите блоки вручную';});}
+  else document.getElementById('copyAllStatus').textContent=ok?'Все блоки скопированы':'Выделите блоки вручную';
+  ta.remove();
+}
+</script>
+</body></html>
